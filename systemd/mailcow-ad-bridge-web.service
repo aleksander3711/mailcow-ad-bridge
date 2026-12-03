@@ -1,0 +1,31 @@
+[Unit]
+Description=Mailcow AD Bridge HTTPS administration
+Requires=mailcow-ad-bridge-proxy.service mailcow-ad-bridge-executor.service
+After=mailcow-ad-bridge-proxy.service mailcow-ad-bridge-executor.service network-online.target
+[Service]
+Type=simple
+User=bridge
+Group=bridge
+UMask=0077
+WorkingDirectory=@PREFIX@
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectControlGroups=true
+ReadWritePaths=@STATE@
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Privileged session control is isolated behind the root executor Unix socket.
+NoNewPrivileges=true
+ExecStart=@PREFIX@/venv/bin/python @PREFIX@/dashboard/admin.py --config @CONFIG@/config.json
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

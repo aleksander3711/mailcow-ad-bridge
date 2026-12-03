@@ -1,0 +1,74 @@
+{
+  "ad": {
+    "servers": [
+      "ad.example.com"
+    ],
+    "port": 636,
+    "base_dn": "dc=ad,dc=example,dc=com",
+    "bind_dn": "cn=bridge,ou=Service Accounts,dc=ad,dc=example,dc=com",
+    "password_file": "/etc/mailcow-ad-bridge/secrets/ad_password",
+    "ca_file": "/etc/mailcow-ad-bridge/certs/ad-ca.crt",
+    "admin_group_dn": "cn=Mail Bridge Admins,ou=Groups,dc=ad,dc=example,dc=com"
+  },
+  "mailcow": {
+    "url": "https://mail.example.com",
+    "api_key_file": "/etc/mailcow-ad-bridge/secrets/mailcow_api_key",
+    "ca_file": true
+  },
+  "proxy": {
+    "host": "localhost",
+    "port": 1636,
+    "base_dn": "dc=bridge,dc=example,dc=com",
+    "people_dn": "ou=mailboxes,dc=bridge,dc=example,dc=com",
+    "bind_dn": "cn=manager,dc=bridge,dc=example,dc=com",
+    "password_file": "/etc/mailcow-ad-bridge/secrets/proxy_password",
+    "ca_file": "/etc/mailcow-ad-bridge/certs/proxy-ca.crt",
+    "mailcow_bind_dn": "cn=mailcow,dc=bridge,dc=example,dc=com",
+    "mailcow_password_file": "/etc/mailcow-ad-bridge/secrets/mailcow_proxy_password"
+  },
+  "sync": {
+    "allowed_domains": [
+      "example.com"
+    ],
+    "service_mailboxes": [],
+    "quota_mib": 3072,
+    "dry_run": true,
+    "auto_create": false,
+    "auto_link": false,
+    "auto_offboard": false,
+    "auto_restore": false,
+    "max_changes": 5,
+    "interval_seconds": 900
+  },
+  "paths": {
+    "state": "/var/lib/mailcow-ad-bridge",
+    "mailcow_compose": "/opt/mailcow-dockerized",
+    "executor_socket": "/run/mailcow-ad-bridge/executor.sock"
+  },
+  "web": {
+    "listen": "127.0.0.1",
+    "port": 8443,
+    "allowed_networks": [
+      "127.0.0.1/32"
+    ],
+    "allowed_hosts": [
+      "bridge.example.com:8443"
+    ],
+    "allowed_origins": [
+      "https://bridge.example.com:8443"
+    ],
+    "cert_file": "/etc/mailcow-ad-bridge/certs/web.crt",
+    "key_file": "/etc/mailcow-ad-bridge/certs/web.key",
+    "session_seconds": 900,
+    "login_attempts": 5,
+    "login_window": 900,
+    "bulk_limit": 5
+  },
+  "notifications": {
+    "enabled": false
+  },
+  "docker": {
+    "network": "mailcow-ad-bridge",
+    "volume": "mailcow-ad-bridge-ldap-data"
+  }
+}

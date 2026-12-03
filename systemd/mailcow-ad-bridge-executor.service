@@ -1,0 +1,24 @@
+[Unit]
+Description=Mailcow AD Bridge narrow session executor
+Requires=docker.service
+After=docker.service
+[Service]
+Type=simple
+User=root
+Group=bridge
+UMask=0077
+RuntimeDirectory=mailcow-ad-bridge
+RuntimeDirectoryMode=0750
+WorkingDirectory=@PREFIX@
+ExecStart=@PREFIX@/libexec/mailcow-ad-bridge-sessions --serve /run/mailcow-ad-bridge/executor.sock
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/run/mailcow-ad-bridge
+RestrictAddressFamilies=AF_UNIX
+[Install]
+WantedBy=multi-user.target

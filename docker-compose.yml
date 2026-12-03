@@ -1,0 +1,46 @@
+name: mailcow-ad-bridge
+services:
+  ldap-proxy:
+    build:
+      context: ./ldap-proxy
+    restart: unless-stopped
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID]
+    ports:
+      - "127.0.0.1:${BRIDGE_PROXY_PORT:-1636}:1636"
+    volumes:
+      - ldap-data:/data
+      - ${BRIDGE_CONFIG_ROOT:-/etc/mailcow-ad-bridge}/config.json:/settings/config.json:ro
+      - ${BRIDGE_CONFIG_ROOT:-/etc/mailcow-ad-bridge}/certs/proxy.crt:/certs/proxy.crt:ro
+      - ${BRIDGE_CONFIG_ROOT:-/etc/mailcow-ad-bridge}/certs/proxy.key:/certs/proxy.key:ro
+      - ${BRIDGE_CONFIG_ROOT:-/etc/mailcow-ad-bridge}/certs/proxy-ca.crt:/certs/proxy-ca.crt:ro
+      - ${BRIDGE_CONFIG_ROOT:-/etc/mailcow-ad-bridge}/certs/ad-ca.crt:/certs/ad-ca.crt:ro
+    secrets: [ad_password, proxy_password, mailcow_proxy_password]
+    tmpfs:
+      - /run:rw,noexec,nosuid,size=32m
+      - /tmp:rw,noexec,nosuid,size=16m
+    healthcheck:
+      test: [CMD-SHELL, "test -S /run/bridge/slapd/ldapi && kill -0 $$(cat /run/bridge/slapd/slapd.pid)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      bridge:
+        aliases: [ldap-proxy]
+volumes:
+  ldap-data:
+    name: ${BRIDGE_LDAP_VOLUME:-mailcow-ad-bridge-ldap-data}
+networks:
+  bridge:
+    external: true
+    name: ${BRIDGE_DOCKER_NETWORK:-mailcow-ad-bridge}
+secrets:
+  ad_password:
+    file: ${BRIDGE_CONFIG_ROOT:-/etc/mailcow-ad-bridge}/secrets/ad_password
+  proxy_password:
+    file: ${BRIDGE_CONFIG_ROOT:-/etc/mailcow-ad-bridge}/secrets/proxy_password
+  mailcow_proxy_password:
+    file: ${BRIDGE_CONFIG_ROOT:-/etc/mailcow-ad-bridge}/secrets/mailcow_proxy_password

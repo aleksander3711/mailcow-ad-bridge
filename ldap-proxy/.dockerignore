@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!entrypoint.sh
+!mailproxy.schema
+!render.py
+!.dockerignore

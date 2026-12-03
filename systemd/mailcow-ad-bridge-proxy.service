@@ -1,0 +1,15 @@
+[Unit]
+Description=Mailcow AD Bridge LDAP proxy
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=@PREFIX@
+ExecStart=/usr/bin/docker compose --env-file @CONFIG@/compose.env -f @PREFIX@/docker-compose.yml up -d --wait
+ExecStop=/usr/bin/docker compose --env-file @CONFIG@/compose.env -f @PREFIX@/docker-compose.yml stop
+TimeoutStartSec=180
+TimeoutStopSec=90
+[Install]
+WantedBy=multi-user.target

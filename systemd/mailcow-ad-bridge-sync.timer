@@ -1,0 +1,10 @@
+[Unit]
+Description=Mailcow AD Bridge periodic synchronization
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=@INTERVAL@s
+RandomizedDelaySec=30s
+Persistent=true
+Unit=mailcow-ad-bridge-sync.service
+[Install]
+WantedBy=timers.target
