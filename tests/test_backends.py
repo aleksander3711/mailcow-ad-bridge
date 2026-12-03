@@ -6,7 +6,8 @@ from bridge.core import BridgeError
 
 
 def api(config,tmp_path):
-    p=tmp_path/'api-secret'; p.write_text('fictional-test-key'); config['mailcow']['api_key_file']=str(p)
+    p=tmp_path/'api-secret'; p.write_text('fictional-test-key'); p.chmod(0o600)
+    config['mailcow']['api_key_file']=str(p)
     return Mailcow(config['mailcow'])
 
 

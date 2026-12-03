@@ -179,7 +179,7 @@ def test_config_refuses_unsafe_tls_and_safety_flags(config,tmp_path):
 
 
 def test_secret_multiline_rejected(tmp_path):
-    p=tmp_path/'secret'; p.write_text('fake\nheader: injected')
+    p=tmp_path/'secret'; p.write_text('fake\nheader: injected'); p.chmod(0o600)
     with pytest.raises(BridgeError): secret(p)
 
 
